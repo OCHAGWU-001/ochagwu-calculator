@@ -1,0 +1,5 @@
+windows/node_modules/
+windows/dist/
+android/obj/
+android/gen/
+*.idsig

@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCHAGWU Calculator</title><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;font-family:Segoe UI,system-ui,sans-serif;background:#0b1020;color:#fff}body{display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(90deg,#13265c,#0e7490)}h1{margin:0;font-size:clamp(22px,3vw,38px)}small{opacity:.85}button{border:0;border-radius:14px;padding:12px;font-size:clamp(15px,1.6vw,22px);cursor:pointer;background:#1e293b;color:#fff}button:hover{filter:brightness(1.25)}.op{background:#164e63}.eq{background:#f59e0b;color:#111;font-weight:800}.accent{background:#0e7490}
+main{flex:1;display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:14px;padding:14px;min-height:0}.panel{background:#111827;border:1px solid #334155;border-radius:20px;padding:16px;min-height:0;overflow:auto}
+#display{width:100%;font-size:clamp(34px,6vw,76px);text-align:right;padding:18px;border-radius:16px;border:1px solid #475569;background:#020617;color:#fff}#result{text-align:right;font-size:clamp(22px,3vw,40px);color:#fbbf24;min-height:48px;padding:8px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.keys button{min-height:58px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}select,input{padding:11px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;width:100%;margin:5px 0}label{font-size:14px;opacity:.9}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}li{margin:7px 0;word-break:break-word}.season{color:#fde68a}
+@media(max-width:800px){main{grid-template-columns:1fr}.side{display:none}.keys{grid-template-columns:repeat(5,1fr)}}
+</style></head><body>
+<header><div><h1>🧮 OCHAGWU Calculator</h1><small>By Isaac Ochagwu Ijachi • Fullscreen F11 / Esc • <span id="season"></span></small></div><div><button onclick="toggleFS()">⛶ Fullscreen</button> <button onclick="speakSteps()">🔊 Read working</button></div></header>
+<main><section class="panel">
+<div class="tabs"><button class="accent" onclick="mode('calc')">Calculator</button><button onclick="mode('currency')">💱 Currency</button><button onclick="mode('units')">📏 Units</button><button onclick="mode('graph')">📈 Graph</button><button onclick="mode('prog')">💻 Programmer</button><button onclick="mode('date')">📅 Dates</button></div>
+<div id="calc"><input id="display" value="" placeholder="0" aria-label="Expression"><div id="result"></div><div class="keys" id="keys"></div></div>
+<div id="currency" hidden><h2>Currency converter — Nigeria & world</h2><p id="rateNote">Offline cached rates. Tap update when online.</p><input id="curAmt" type="number" value="100"><div class="row"><select id="curFrom"></select><select id="curTo"></select></div><button class="eq" onclick="doCurrency()">Convert</button> <button onclick="updateRates()">↻ Update live rates</button><h2 id="curOut"></h2></div>
+<div id="units" hidden><h2>Unit converter</h2><input id="unitAmt" type="number" value="1"><select id="unitCat" onchange="fillUnits()"><option>length</option><option>weight</option><option>temp</option><option>data</option><option>speed</option></select><div class="row"><select id="unitFrom"></select><select id="unitTo"></select></div><button class="eq" onclick="doUnit()">Convert</button><h2 id="unitOut"></h2></div>
+<div id="graph" hidden><h2>Graph y =</h2><input id="graphExpr" value="x^2-3*x"><button class="eq" onclick="drawGraph()">Plot</button><canvas id="canvas" width="900" height="480" style="width:100%;background:#020617;border-radius:14px"></canvas></div>
+<div id="prog" hidden><h2>Programmer bases</h2><input id="progN" type="number" value="255"><button class="eq" onclick="doProg()">Convert</button><h2 id="progOut"></h2></div>
+<div id="date" hidden><h2>Date difference</h2><label>From</label><input id="dateA" type="date"><label>To</label><input id="dateB" type="date"><button class="eq" onclick="doDate()">Calculate days</button><h2 id="dateOut"></h2></div>
+</section>
+<aside class="panel side"><h2>⭐ Show-Your-Working Tape</h2><p>Every answer explains its steps, can read them aloud, and exports as a shareable tape — built for students, traders and teachers.</p><ol id="steps"></ol><h3>History</h3><ul id="history"></ul><button onclick="exportTape()">⬇ Export tape (.txt)</button> <button onclick="clearHist()">Clear</button></aside></main>
+<script src="calc-core.js"></script><script src="seasonal.js"></script><script>
+let hist=JSON.parse(localStorage.getItem('calcHist')||'[]'),lastSteps=[];
+const keys=['C','⌫','(',')','%','÷','7','8','9','×','sin(','cos(','4','5','6','−','tan(','sqrt(','1','2','3','+','ln(','log(','0','.','π','e','^','!','='];
+keys.forEach(k=>{let b=document.createElement('button');b.textContent=k;if('÷×−+^%'.includes(k))b.className='op';if(k==='=')b.className='eq';b.onclick=()=>press(k);document.getElementById('keys').appendChild(b)});
+function press(k){let d=display;if(k==='C')d.value='';else if(k==='⌫')d.value=d.value.slice(0,-1);else if(k==='=')calc();else d.value+=k;d.focus()}
+function calc(){try{let r=CalcCore.evaluate(display.value);result.textContent='= '+CalcCore.fmt(r.value);lastSteps=r.steps.length?r.steps:[display.value+' = '+CalcCore.fmt(r.value)];steps.innerHTML=lastSteps.map(s=>'<li>'+s+'</li>').join('');hist.unshift(display.value+' = '+CalcCore.fmt(r.value));hist=hist.slice(0,50);localStorage.setItem('calcHist',JSON.stringify(hist));renderHist()}catch(e){result.textContent=e.message}}
+function renderHist(){history.innerHTML=hist.map(h=>'<li>'+h+'</li>').join('')}renderHist();
+function speakSteps(){let t=lastSteps.length?lastSteps.join('. '):'Calculate something first';if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(t));else alert(t)}
+function exportTape(){let blob=new Blob(['OCHAGWU Calculator — Show-Your-Working Tape\n'+hist.join('\n')],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ochagwu-calculator-tape.txt';a.click()}
+function clearHist(){hist=[];localStorage.removeItem('calcHist');renderHist();steps.innerHTML=''}
+function mode(m){['calc','currency','units','graph','prog','date'].forEach(x=>document.getElementById(x).hidden=x!==m)}
+function toggleFS(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
+document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();toggleFS()}if(e.key==='Enter'&&document.activeElement===display)calc()});
+let rates=JSON.parse(localStorage.getItem('calcRates')||'null')||CalcCore.RATES;
+Object.keys(rates).forEach(c=>{curFrom.innerHTML+='<option>'+c+'</option>';curTo.innerHTML+='<option>'+c+'</option>'});curFrom.value='USD';curTo.value='NGN';
+function doCurrency(){curOut.textContent=curAmt.value+' '+curFrom.value+' = '+CalcCore.fmt(CalcCore.convertCurrency(+curAmt.value,curFrom.value,curTo.value,rates))+' '+curTo.value}
+async function updateRates(){try{let r=await fetch('https://open.er-api.com/v6/latest/USD');let j=await r.json();rates=j.rates;localStorage.setItem('calcRates',JSON.stringify(rates));rateNote.textContent='Live rates updated '+new Date().toLocaleString()+' (cached for offline)';doCurrency()}catch(e){rateNote.textContent='Offline — using cached rates'}}
+function fillUnits(){let u=Object.keys(CalcCore.UNITS[unitCat.value]);unitFrom.innerHTML=unitTo.innerHTML=u.map(x=>'<option>'+x+'</option>').join('');unitTo.selectedIndex=Math.min(1,u.length-1)}fillUnits();
+function doUnit(){unitOut.textContent=unitAmt.value+' '+unitFrom.value+' = '+CalcCore.fmt(CalcCore.convertUnit(+unitAmt.value,unitCat.value,unitFrom.value,unitTo.value))+' '+unitTo.value}
+function doProg(){let b=CalcCore.bases(+progN.value);progOut.textContent='HEX '+b.hex+' • DEC '+b.dec+' • OCT '+b.oct+' • BIN '+b.bin}
+function doDate(){dateOut.textContent=CalcCore.dateDiff(dateA.value,dateB.value)+' days'}
+function drawGraph(){let c=canvas,x=c.getContext('2d');x.clearRect(0,0,900,480);x.strokeStyle='#475569';x.beginPath();x.moveTo(450,0);x.lineTo(450,480);x.moveTo(0,240);x.lineTo(900,240);x.stroke();x.strokeStyle='#f59e0b';x.lineWidth=3;x.beginPath();CalcCore.graphPoints(graphExpr.value).forEach((p,i)=>{if(p[1]==null)return;let px=450+p[0]*40,py=240-p[1]*12;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+if(window.OchagwuSeasonal)season.textContent=OchagwuSeasonal.label();
+</script></body></html>
