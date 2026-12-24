@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCHAGWU Calculator v1.2</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCHAGWU Calculator v1.3</title><style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 700px at 15% -10%,#1d2b53,#05070d 60%);color:#f8fafc}body{display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:rgba(10,15,30,.85);border-bottom:1px solid #263354;backdrop-filter:blur(10px)}h1{margin:0;font-size:clamp(20px,2.6vw,34px);letter-spacing:.3px}h1 span{color:#fbbf24}small{color:#94a3b8}.season{color:#fde68a}
 button{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;font-size:clamp(14px,1.35vw,20px);cursor:pointer;color:#fff;transition:.12s;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}button:hover{filter:brightness(1.22);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
@@ -11,14 +11,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(300px,.95
 select,input,textarea{padding:11px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;width:100%;margin:5px 0;font-size:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}li{margin:7px 0;word-break:break-word;color:#e2e8f0}h2{margin:6px 0 10px}.out{color:#fbbf24;font-size:22px;font-weight:700;white-space:pre-wrap}
 @media(max-width:850px){main{grid-template-columns:1fr}.side{display:none}.keys{grid-template-columns:repeat(5,1fr)}}
 </style></head><body>
-<header><div><h1>🧮 OCHAGWU <span>Calculator</span> <small>v1.2</small></h1><small>By Isaac Ochagwu Ijachi • Dark scientific • Fullscreen F11 / Esc • <span class="season" id="season"></span></small></div><div><button class="op" id="fsBtn" onclick="toggleFS()">⛶ Fullscreen</button> <button class="fn" id="readBtn" onclick="speakSteps()">🔊 Read working</button></div></header>
+<header><div><h1>🧮 OCHAGWU <span>Calculator</span> <small>v1.3</small></h1><small>By Isaac Ochagwu Ijachi • Dark scientific • Fullscreen F11 / Esc • <span class="season" id="season"></span></small></div><div><button class="op" id="fsBtn" onclick="toggleFS()">⛶ Fullscreen</button> <button class="fn" id="readBtn" onclick="speakSteps()">🔊 Read working</button></div></header>
 <main><section class="panel">
 <div class="tabs" id="tabs"></div>
 <div id="calc">
 <input id="display" placeholder="0" aria-label="Expression" autocomplete="off"><div id="result"></div>
 <div class="meta"><span class="hint">Angle:</span><button id="aDEG" class="on" onclick="setAngle('DEG')">DEG</button><button id="aRAD" onclick="setAngle('RAD')">RAD</button><button id="aGRAD" onclick="setAngle('GRAD')">GRAD</button><button onclick="showFrac()">a/b Fraction</button><button onclick="showEng()">ENG</button><button onclick="showDms()">°′″</button><button id="insertEq" title="Insert = into the equation (does not calculate)" onclick="insertEquals()">= Insert equals</button><span class="hint">SHIFT = inverse / 2nd functions • Ans = last answer • “= Insert equals” types = into the equation; the gold = key calculates</span></div>
 <div class="keys" id="keys"></div></div>
-<div id="currency" hidden><h2>💱 Currency — Nigeria & world</h2><p class="hint" id="rateNote">Offline cached rates. Update when online.</p><input id="curAmt" type="number" value="100"><div class="row"><select id="curFrom"></select><select id="curTo"></select></div><button class="eq" onclick="doCurrency()">Convert</button> <button class="op" onclick="updateRates()">↻ Live rates</button><div class="out" id="curOut"></div></div>
+<div id="currency" hidden><h2>💱 Currency — Nigeria & world</h2><p class="hint" id="rateNote">Checking live rates…</p><input id="curAmt" type="number" value="100"><div class="row"><select id="curFrom"></select><select id="curTo"></select></div><button class="eq" onclick="doCurrency()">Convert</button> <button class="op" id="liveBtn" onclick="updateRates(true)">↻ Live rates</button><div class="out" id="curOut"></div></div>
 <div id="solver" hidden><h2>🧩 Equation solver</h2><h3>Quadratic ax²+bx+c=0</h3><div class="row3"><input id="qa" type="number" value="1"><input id="qb" type="number" value="-5"><input id="qc" type="number" value="6"></div><button class="eq" onclick="doQuad()">Solve quadratic</button><h3>Simultaneous: ax+by=c, dx+ey=f</h3><div class="row3"><input id="la" value="1"><input id="lb" value="1"><input id="lc" value="3"><input id="ld" value="1"><input id="le" value="-1"><input id="lf" value="1"></div><button class="eq" onclick="doLin()">Solve system</button><div class="out" id="solveOut"></div></div>
 <div id="stats" hidden><h2>📊 Statistics</h2><p class="hint">Numbers separated by commas or spaces</p><textarea id="statIn" rows="3">12, 15, 15, 18, 21, 24</textarea><button class="eq" onclick="doStats()">Analyse</button><div class="out" id="statOut"></div></div>
 <div id="table" hidden><h2>▦ Function table & calculus</h2><label>f(x)=</label><input id="fx" value="x^2-3*x"><div class="row3"><input id="tx0" type="number" value="-2"><input id="tx1" type="number" value="2"><input id="tstep" type="number" value="1"></div><button class="eq" onclick="doTable()">Table</button> <button class="op" onclick="doCalc2()">Derivative at x₀ + ∫ x₀→x₁</button><div class="out" id="tableOut"></div></div>
@@ -31,7 +31,7 @@ select,input,textarea{padding:11px;border-radius:12px;border:1px solid #334155;b
 let hist=JSON.parse(localStorage.getItem('calcHist')||'[]'),lastSteps=[],lastAns=0,shift=false;
 const modes=[['calc','🧮 Scientific'],['currency','💱 Currency'],['solver','🧩 Solver'],['stats','📊 Statistics'],['table','▦ Table/∫'],['graph','📈 Graph'],['units','📏 Units'],['prog','💻 Base-N/Date']];
 modes.forEach(([m,l],i)=>{let b=document.createElement('button');b.textContent=l;b.id='tab-'+m;if(!i)b.className='on';b.onclick=()=>mode(m);tabs.appendChild(b)});
-function mode(m){modes.forEach(([x])=>{document.getElementById(x).hidden=x!==m;document.getElementById('tab-'+x).className=x===m?'on':''})}
+function mode(m){modes.forEach(([x])=>{document.getElementById(x).hidden=x!==m;document.getElementById('tab-'+x).className=x===m?'on':''});if(m==='currency')updateRates(false)}
 // [label, insert, class, shiftLabel, shiftInsert]
 const K=[
 ['SHIFT','','shift'],['sin','sin(','fn','sin⁻¹','asin('],['cos','cos(','fn','cos⁻¹','acos('],['tan','tan(','fn','tan⁻¹','atan('],['ln','ln(','fn','eˣ','exp('],['log','log(','fn','10ˣ','10^('],['√','sqrt(','fn','∛','cbrt('],['x²','^2','fn','x³','^3'],
@@ -66,9 +66,29 @@ async function toggleFS(){try{
 }catch(e){fsLabel()}}
 document.addEventListener('fullscreenchange',()=>{fsOn=!!document.fullscreenElement;fsLabel()});
 document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();toggleFS()}if(e.key==='Escape'&&fsOn)toggleFS();if(e.key==='Enter'&&document.activeElement===display)calc()});
-let rates=JSON.parse(localStorage.getItem('calcRates')||'null')||CalcCore.RATES;Object.keys(rates).forEach(c=>{curFrom.innerHTML+='<option>'+c+'</option>';curTo.innerHTML+='<option>'+c+'</option>'});curFrom.value='USD';curTo.value='NGN';
-function doCurrency(){curOut.textContent=curAmt.value+' '+curFrom.value+' = '+CalcCore.fmt(CalcCore.convertCurrency(+curAmt.value,curFrom.value,curTo.value,rates))+' '+curTo.value}
-async function updateRates(){try{let j=await(await fetch('https://open.er-api.com/v6/latest/USD')).json();rates=j.rates;localStorage.setItem('calcRates',JSON.stringify(rates));rateNote.textContent='Live rates '+new Date().toLocaleString()+' (cached offline)';doCurrency()}catch(e){rateNote.textContent='Offline — cached rates'}}
+let rateState={rates:Object.assign({},CalcCore.RATES),source:'Bundled snapshot',sourceUpdatedUtc:CalcCore.RATES_DATE,fetchedAt:null,state:'snapshot'};
+try{let c=JSON.parse(localStorage.getItem('calcRatesV2')||'null');if(c&&CalcCore.validRates(c.rates))rateState={rates:CalcCore.validRates(c.rates),source:c.source||'Saved rates',sourceUpdatedUtc:c.sourceUpdatedUtc||null,fetchedAt:c.fetchedAt||null,state:'cached'};
+else{let old=JSON.parse(localStorage.getItem('calcRates')||'null');if(old&&CalcCore.validRates(old))rateState={rates:CalcCore.validRates(old),source:'Saved rates (date unknown)',sourceUpdatedUtc:null,fetchedAt:null,state:'cached'}}}catch(e){}
+let rates=rateState.rates;
+Object.keys(CalcCore.RATES).forEach(c=>{curFrom.innerHTML+='<option>'+c+'</option>';curTo.innerHTML+='<option>'+c+'</option>'});curFrom.value='USD';curTo.value='NGN';
+function rateAge(){let t=rateState.fetchedAt||Date.parse(rateState.sourceUpdatedUtc||'');if(!t||isNaN(t))return'';let h=Math.max(0,(Date.now()-t)/3600000);return h<1?' · under 1 hour old':h<48?' · '+Math.round(h)+' hours old':' · '+Math.round(h/24)+' days old — STALE'}
+function showRateNote(extra){let ngn=rates.NGN?('1 USD = \u20a6'+CalcCore.fmt(Math.round(rates.NGN*100)/100)+' · '):'';
+ if(rateState.state==='live')rateNote.textContent=ngn+'Live daily rates · '+rateState.source+' · source updated '+(rateState.sourceUpdatedUtc||'today')+' · checked '+new Date(rateState.fetchedAt).toLocaleString()+(extra?' · '+extra:'');
+ else if(rateState.state==='cached')rateNote.textContent=ngn+'⚠ Saved rates — not live · '+rateState.source+' · source '+(rateState.sourceUpdatedUtc||'date unknown')+(rateState.fetchedAt?' · saved '+new Date(rateState.fetchedAt).toLocaleString():'')+rateAge()+(extra?' · '+extra:'');
+ else rateNote.textContent=ngn+'⚠ Offline snapshot dated '+CalcCore.RATES_DATE+' — not live'+rateAge()+(extra?' · '+extra:'')}
+function doCurrency(){try{curOut.textContent=curAmt.value+' '+curFrom.value+' = '+CalcCore.fmt(CalcCore.convertCurrency(+curAmt.value,curFrom.value,curTo.value,rates))+' '+curTo.value}catch(e){curOut.textContent='⚠ '+e.message}showRateNote()}
+async function fetchRateJson(url){let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{let r=await fetch(url,{cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:ctrl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
+let ratesBusy=false,lastRateTry=0;
+async function updateRates(manual){if(ratesBusy)return;if(!manual&&rateState.state==='live'&&Date.now()-rateState.fetchedAt<3600000)return;if(!manual&&Date.now()-lastRateTry<60000)return;ratesBusy=true;lastRateTry=Date.now();liveBtn.disabled=true;liveBtn.textContent='↻ Checking…';rateNote.textContent='Checking live rates (ExchangeRate-API + Frankfurter)…';
+ try{let settled=await Promise.allSettled([fetchRateJson('https://open.er-api.com/v6/latest/USD').then(CalcCore.parseErRates),fetchRateJson('https://api.frankfurter.dev/v2/rates?base=USD').then(CalcCore.parseFrankRates)]);
+  let er=settled[0].status==='fulfilled'?settled[0].value:null,frank=settled[1].status==='fulfilled'?settled[1].value:null;
+  if(!er&&!frank)throw new Error('both rate sources unreachable');
+  let merged=CalcCore.mergeRates(er,frank);rates=merged.rates;rateState={rates,source:merged.source,sourceUpdatedUtc:merged.sourceUpdatedUtc,nextUpdateUtc:merged.nextUpdateUtc,fetchedAt:Date.now(),state:'live'};
+  try{localStorage.setItem('calcRatesV2',JSON.stringify(rateState));localStorage.removeItem('calcRates')}catch(e){}
+  doCurrency();
+ }catch(e){showRateNote('could not reach live sources — tap Live rates to retry')}
+ finally{ratesBusy=false;liveBtn.disabled=false;liveBtn.textContent='↻ Live rates'}}
+showRateNote();doCurrency();updateRates(false);
 function doQuad(){let r=CalcCore.solveQuadratic(+qa.value,+qb.value,+qc.value);solveOut.textContent=r.complex?`x = ${CalcCore.fmt(r.real)} ± ${CalcCore.fmt(r.imag)}i`:`x₁ = ${CalcCore.fmt(r.x1)}\nx₂ = ${CalcCore.fmt(r.x2)}`}
 function doLin(){try{let r=CalcCore.solveLinear2(+la.value,+lb.value,+lc.value,+ld.value,+le.value,+lf.value);solveOut.textContent=`x = ${CalcCore.fmt(r.x)}\ny = ${CalcCore.fmt(r.y)}`}catch(e){solveOut.textContent=e.message}}
 function doStats(){let a=statIn.value.split(/[\s,]+/).filter(Boolean).map(Number),s=CalcCore.stats(a);statOut.textContent=`n=${s.n}  Σx=${CalcCore.fmt(s.sum)}\nMean=${CalcCore.fmt(s.mean)}  Median=${CalcCore.fmt(s.median)}\nMin=${s.min}  Max=${s.max}  Range=${CalcCore.fmt(s.range)}\nSD=${CalcCore.fmt(s.sd)}  Variance=${CalcCore.fmt(s.variance)}\nQ1=${s.q1}  Q3=${s.q3}`}
