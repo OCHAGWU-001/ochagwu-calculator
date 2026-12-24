@@ -4,4 +4,4 @@ Identity (verify vs Partner Center reservation): OCHAGWU.OCHAGWUCalculator, publ
 Description: Fullscreen calculator with show-your-working tape, read-aloud steps, Nigeria/world currency converter (live update, offline cache), units, graphing, programmer bases and date calculation. By Isaac Ochagwu Ijachi.
 Privacy: https://github.com/OCHAGWU-001/ochagwu-calculator/blob/main/PRIVACY.md Support: ijachiisaacochagwu@gmail.com
 
-Version 1.1 dark scientific.
+Version 1.2: fullscreen fix, Isaac-voice read-aloud, = Insert equals button. See STORE-UPDATE-v1.2.md.

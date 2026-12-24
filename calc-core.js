@@ -38,6 +38,7 @@ function convertUnit(v,cat,from,to){if(cat==='temp'){let c=from==='C'?v:from==='
 function dateDiff(a,b){return Math.round((new Date(b)-new Date(a))/86400000)}
 function bases(n){n=Math.trunc(n);return{hex:n.toString(16).toUpperCase(),dec:String(n),oct:n.toString(8),bin:n.toString(2)}}
 function graphPoints(expr,xmin=-10,xmax=10,n=81){let old=ANGLE;ANGLE='RAD';let pts=[];for(let i=0;i<n;i++){let x=xmin+(xmax-xmin)*i/(n-1);try{pts.push([x,evaluate(expr,{x}).value])}catch(e){pts.push([x,null])}}ANGLE=old;return pts}
-g.CalcCore={evaluate,fmt,RATES,convertCurrency,UNITS,convertUnit,dateDiff,bases,graphPoints,factorial,setAngle,getAngle,toFraction,eng,stats,solveQuadratic,solveLinear2,table,derivative,integral,polar,rect,dms,nCr,nPr,gcd,CONST};
+function evaluateEquation(raw,vars={}){let parts=String(raw).split('=');if(parts.length>2)throw new Error('Only one = in an equation');let lhs=parts[0].trim();if(!lhs)throw new Error('Enter an equation first');let r=evaluate(lhs,vars),steps=r.steps.slice(),note='',rhs=null,equal=null;if(parts.length===2&&parts[1].trim()){let rr=evaluate(parts[1].trim(),vars);rhs=rr.value;steps=steps.concat(rr.steps);equal=Math.abs(r.value-rr.value)<1e-9;steps.push(fmt(r.value)+(equal?' = ':' \u2260 ')+fmt(rr.value));note=equal?' \u2713 equals '+fmt(rr.value):' \u2717 not equal to '+fmt(rr.value)}return{value:r.value,steps,note,rhs,equal}}
+g.CalcCore={evaluate,evaluateEquation,fmt,RATES,convertCurrency,UNITS,convertUnit,dateDiff,bases,graphPoints,factorial,setAngle,getAngle,toFraction,eng,stats,solveQuadratic,solveLinear2,table,derivative,integral,polar,rect,dms,nCr,nPr,gcd,CONST};
 if(typeof module!=='undefined')module.exports=g.CalcCore;
 })(typeof window!=='undefined'?window:globalThis);

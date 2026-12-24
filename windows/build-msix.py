@@ -30,7 +30,7 @@ import zipfile
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.1.0.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.2.0.0"
 BLOCK = 65536
 DOS_DATE = 33  # 1980-01-01, as MakeAppx writes; time 0
 
