@@ -26,8 +26,8 @@ select,input,textarea{padding:11px;border-radius:12px;border:1px solid #334155;b
 <div id="units" hidden><h2>📏 Units & constants</h2><input id="unitAmt" type="number" value="1"><select id="unitCat" onchange="fillUnits()"><option>length</option><option>weight</option><option>temp</option><option>data</option><option>speed</option></select><div class="row"><select id="unitFrom"></select><select id="unitTo"></select></div><button class="eq" onclick="doUnit()">Convert</button><div class="out" id="unitOut"></div><p class="hint">Constants in expressions: c (light), g, h, na, kb, me, mp, au, ly, pc, atm, r (gas), phi. Example: c/1000</p></div>
 <div id="prog" hidden><h2>💻 Programmer / Base-N</h2><input id="progN" type="number" value="255"><button class="eq" onclick="doProg()">Convert</button><div class="out" id="progOut"></div><h2>📅 Date difference</h2><div class="row"><input id="dateA" type="date"><input id="dateB" type="date"></div><button class="eq" onclick="doDate()">Days</button><div class="out" id="dateOut"></div></div>
 </section>
-<aside class="panel side"><h2>⭐ Show-Your-Working Tape</h2><p class="hint">Step-by-step working, read-aloud and exportable tape — for students, traders and teachers.</p><ol id="steps"></ol><h3>History</h3><ul id="history"></ul><button class="op" onclick="exportTape()">⬇ Export tape</button> <button class="danger" onclick="clearHist()">Clear</button></aside></main>
-<script src="neutralino.js"></script><script src="calc-core.js"></script><script src="seasonal.js"></script><script src="voice-clips.js"></script><script src="voice.js"></script><script>
+<aside class="panel side"><h2>⭐ Show-Your-Working Tape</h2><p class="hint">Step-by-step working, read-aloud and exportable tape — for students, traders and teachers.</p><ol id="steps"></ol><h3>History</h3><ul id="history"></ul><button class="op" onclick="exportTape('pdf')">⬇ PDF</button> <button class="op" onclick="exportTape('docx')">⬇ Word</button> <button class="op" onclick="exportTape('xlsx')">⬇ Excel</button> <button class="fn" onclick="exportTape('txt')">⬇ Text</button> <button class="danger" onclick="clearHist()">Clear</button></aside></main>
+<script src="neutralino.js"></script><script src="calc-core.js"></script><script src="seasonal.js"></script><script src="voice-clips.js"></script><script src="voice.js"></script><script src="export.js"></script><script>
 let hist=JSON.parse(localStorage.getItem('calcHist')||'[]'),lastSteps=[],lastAns=0,shift=false;
 const modes=[['calc','🧮 Scientific'],['currency','💱 Currency'],['solver','🧩 Solver'],['stats','📊 Statistics'],['table','▦ Table/∫'],['graph','📈 Graph'],['units','📏 Units'],['prog','💻 Base-N/Date']];
 modes.forEach(([m,l],i)=>{let b=document.createElement('button');b.textContent=l;b.id='tab-'+m;if(!i)b.className='on';b.onclick=()=>mode(m);tabs.appendChild(b)});
@@ -50,7 +50,13 @@ function showEng(){result.textContent='= '+CalcCore.eng(lastAns)}
 function showDms(){result.textContent='= '+CalcCore.dms(lastAns).text}
 function renderHist(){history.innerHTML=hist.map(h=>'<li>'+h+'</li>').join('')}renderHist();
 let speaking=false;function speakSteps(){if(speaking){OchagwuVoice.stop();speaking=false;readBtn.textContent='🔊 Read working';return}speaking=true;readBtn.textContent='⏹ Stop reading';let p=lastSteps.length?OchagwuVoice.speakText(lastSteps.join('. ')):OchagwuVoice.speakKeys(['calculate_first']);p.then(()=>{speaking=false;readBtn.textContent='🔊 Read working'})}
-function exportTape(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['OCHAGWU Calculator — Show-Your-Working Tape\n'+hist.join('\n')],{type:'text/plain'}));a.download='ochagwu-calculator-tape.txt';a.click()}
+function exportTape(kind){let title='OCHAGWU Calculator — Show-Your-Working Tape',data,mime,name;
+ if(kind==='pdf'){data=OchagwuExport.buildPdf(title,lastSteps,hist);mime='application/pdf';name='ochagwu-calculator-tape.pdf'}
+ else if(kind==='docx'){data=OchagwuExport.buildDocx(title,lastSteps,hist);mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';name='ochagwu-calculator-tape.docx'}
+ else if(kind==='xlsx'){data=OchagwuExport.buildXlsx(title,lastSteps,hist);mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';name='ochagwu-calculator-tape.xlsx'}
+ else{data=new TextEncoder().encode(title+'\n'+OchagwuExport.lines(title,lastSteps,hist).join('\n'));mime='text/plain';name='ochagwu-calculator-tape.txt'}
+ if(window.AndroidBridge&&AndroidBridge.saveFile){let bin='';data.forEach(b=>bin+=String.fromCharCode(b));AndroidBridge.saveFile(btoa(bin),name,mime);return}
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function clearHist(){hist=[];localStorage.removeItem('calcHist');renderHist();steps.innerHTML=''}
 let fsOn=false;function fsLabel(){fsBtn.textContent=fsOn?'⛶ Exit fullscreen':'⛶ Fullscreen'}
 async function toggleFS(){try{

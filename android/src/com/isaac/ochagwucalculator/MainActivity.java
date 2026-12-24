@@ -20,6 +20,26 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private WebView web;
     public class Bridge {
+        @JavascriptInterface public void saveFile(String b64, String name, String mime) {
+            runOnUiThread(() -> {
+                try {
+                    byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        ContentValues v = new ContentValues();
+                        v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                        v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                        try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(data); }
+                    } else {
+                        File f = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), name);
+                        try (FileOutputStream os = new FileOutputStream(f)) { os.write(data); }
+                    }
+                    Toast.makeText(MainActivity.this, "Saved to Downloads: " + name, Toast.LENGTH_LONG).show();
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Save failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public void savePdf(String b64, String name) {
             runOnUiThread(() -> {
                 try {

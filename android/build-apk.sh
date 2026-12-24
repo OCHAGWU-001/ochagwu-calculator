@@ -13,6 +13,7 @@ cp "$ROOT/index.html" assets/index.html
 cp "$ROOT/calc-core.js" assets/calc-core.js
 cp "$ROOT/voice.js" assets/voice.js
 cp "$ROOT/voice-clips.js" assets/voice-clips.js
+cp "$ROOT/export.js" assets/export.js
 rm -f assets/neutralino.js
 "$BT/aapt2" compile --dir res -o obj/res.zip
 "$BT/aapt2" link -o obj/unsigned.apk -I "$AJAR" --manifest AndroidManifest.xml -A assets --min-sdk-version 24 --target-sdk-version 34 --version-code 3 --version-name 1.2 obj/res.zip
