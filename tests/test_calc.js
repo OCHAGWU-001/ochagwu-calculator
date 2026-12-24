@@ -6,3 +6,9 @@ C.setAngle('DEG');eq(C.evaluate('sin(30)').value,.5,'deg');eq(C.evaluate('asin(0
 eq(C.evaluate('logb(8,2)').value,3,'logb');eq(C.evaluate('nCr(5,2)').value,10,'ncr');eq(C.evaluate('nPr(5,2)').value,20,'npr');eq(C.evaluate('gcd(12,18)').value,6,'gcd');eq(C.evaluate('sinh(0)').value,0,'sinh');eq(C.evaluate('cbrt(27)').value,3,'cbrt');
 if(C.toFraction(.75).text!=='3/4')throw Error('frac');eq(C.stats([1,2,3,4]).mean,2.5,'stats');eq(C.solveQuadratic(1,-5,6).x1,3,'quad');eq(C.solveLinear2(1,1,3,1,-1,1).x,2,'lin');eq(C.table('x^2',0,2,1)[2][1],4,'table');eq(C.derivative('x^2',3),6,'deriv');if(Math.abs(C.integral('x^2',0,1)-1/3)>1e-6)throw Error('integral');eq(C.polar(3,4).r,5,'polar');if(!C.eng(123456).includes('×10^3'))throw Error('eng');
 console.log('v1.1 scientific tests pass');
+// derivative/integral/graph must restore the user's angle mode, even on error
+C.setAngle('DEG');eq(C.derivative('x^2',3),6,'deriv keeps DEG');if(C.getAngle()!=='DEG')throw Error('angle after derivative');
+try{C.derivative('sqrt(x)',0);throw Error('deriv should throw')}catch(e){n++;if(C.getAngle()!=='DEG')throw Error('angle leaked after derivative error: '+C.getAngle())}
+eq(C.evaluate('sin(30)').value,.5,'sin(30) still degrees after failed derivative');
+try{C.integral('sqrt(x)',-1,1);throw Error('integral should throw')}catch(e){n++;if(C.getAngle()!=='DEG')throw Error('angle leaked after integral error')}
+console.log('angle-mode restore tests pass');

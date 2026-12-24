@@ -26,7 +26,7 @@ function stats(a){let n=a.length,sum=a.reduce((s,v)=>s+v,0),mean=sum/n,sorted=[.
 function solveQuadratic(a,b,c){let d=b*b-4*a*c;if(d<0)return{discriminant:d,complex:true,real:-b/(2*a),imag:Math.sqrt(-d)/(2*a)};return{discriminant:d,x1:(-b+Math.sqrt(d))/(2*a),x2:(-b-Math.sqrt(d))/(2*a)}}
 function solveLinear2(a,b,c,d,e,f){let det=a*e-b*d;if(!det)throw new Error('No unique solution');return{x:(c*e-b*f)/det,y:(a*f-c*d)/det}}
 function table(expr,start,end,step){let out=[];for(let x=start;x<=end+1e-12;x+=step)out.push([+x.toFixed(10),evaluate(expr,{x}).value]);return out}
-function derivative(expr,x,h=1e-6){let old=ANGLE;ANGLE='RAD';let v=(evaluate(expr,{x:x+h}).value-evaluate(expr,{x:x-h}).value)/(2*h);ANGLE=old;return v}
+function derivative(expr,x,h=1e-6){let old=ANGLE;ANGLE='RAD';try{return (evaluate(expr,{x:x+h}).value-evaluate(expr,{x:x-h}).value)/(2*h)}finally{ANGLE=old}}
 function integral(expr,a,b,n=1000){let old=ANGLE;ANGLE='RAD';try{if(n%2)n++;let h=(b-a)/n,s=evaluate(expr,{x:a}).value+evaluate(expr,{x:b}).value;for(let i=1;i<n;i++)s+=(i%2?4:2)*evaluate(expr,{x:a+i*h}).value;return s*h/3}finally{ANGLE=old}}
 function polar(x,y){return{r:Math.hypot(x,y),theta:fromRad(Math.atan2(y,x))}}
 function rect(r,th){let a=toRad(th);return{x:r*Math.cos(a),y:r*Math.sin(a)}}
