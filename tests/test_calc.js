@@ -11,4 +11,10 @@ C.setAngle('DEG');eq(C.derivative('x^2',3),6,'deriv keeps DEG');if(C.getAngle()!
 try{C.derivative('sqrt(x)',0);throw Error('deriv should throw')}catch(e){n++;if(C.getAngle()!=='DEG')throw Error('angle leaked after derivative error: '+C.getAngle())}
 eq(C.evaluate('sin(30)').value,.5,'sin(30) still degrees after failed derivative');
 try{C.integral('sqrt(x)',-1,1);throw Error('integral should throw')}catch(e){n++;if(C.getAngle()!=='DEG')throw Error('angle leaked after integral error')}
+// table: step 0 used to loop forever; descending tables returned nothing
+try{C.table('x',0,2,0);throw Error('step 0 should throw')}catch(e){n++;if(!/non-zero step/.test(e.message))throw e}
+try{C.table('x',0,2,NaN);throw Error('NaN step should throw')}catch(e){n++}
+try{C.table('x',0,1,1e-9);throw Error('huge table should throw')}catch(e){n++;if(!/too large/.test(e.message))throw e}
+eq(C.table('x^2',2,0,-1).length,3,'descending table rows');eq(C.table('x^2',2,0,-1)[2][1],0,'descending table last value');
+eq(C.table('x',0,1,0.25).length,5,'fractional step rows');
 console.log('angle-mode restore tests pass');
