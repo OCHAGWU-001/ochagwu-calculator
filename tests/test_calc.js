@@ -18,3 +18,8 @@ try{C.table('x',0,1,1e-9);throw Error('huge table should throw')}catch(e){n++;if
 eq(C.table('x^2',2,0,-1).length,3,'descending table rows');eq(C.table('x^2',2,0,-1)[2][1],0,'descending table last value');
 eq(C.table('x',0,1,0.25).length,5,'fractional step rows');
 console.log('angle-mode restore tests pass');
+// odd roots of negatives are real (26 Dec 2026): Math.pow(-8, 1/3) is NaN
+eq(C.evaluate('root(-8,3)').value,-2,'cube root of -8');eq(C.evaluate('root(-32,5)').value,-2,'5th root of -32');
+eq(C.evaluate('root(-8,-3)').value,-0.5,'negative odd root');eq(C.evaluate('root(16,2)').value,4,'square root unchanged');
+try{C.evaluate('root(-16,2)');throw Error('even root of negative should throw')}catch(e){n++;if(!/not finite/.test(e.message))throw e}
+console.log('odd-root tests pass, total checks '+n);

@@ -18,7 +18,7 @@ const CONST={c:299792458,g:9.80665,h:6.62607015e-34,na:6.02214076e23,kb:1.380649
 function gcd(a,b){a=Math.abs(Math.trunc(a));b=Math.abs(Math.trunc(b));while(b)[a,b]=[b,a%b];return a}
 function nCr(n,r){if(r<0||r>n)return 0;return factorial(n)/(factorial(r)*factorial(n-r))}
 function nPr(n,r){if(r<0||r>n)return 0;return factorial(n)/factorial(n-r)}
-const F2={logb:(x,b)=>Math.log(x)/Math.log(b),ncr:nCr,npr:nPr,gcd:(a,b)=>gcd(a,b),lcm:(a,b)=>Math.abs(a*b)/gcd(a,b),min:Math.min,max:Math.max,mod:(a,b)=>((a%b)+b)%b,root:(x,n)=>Math.pow(x,1/n),hypot:Math.hypot};
+const F2={logb:(x,b)=>Math.log(x)/Math.log(b),ncr:nCr,npr:nPr,gcd:(a,b)=>gcd(a,b),lcm:(a,b)=>Math.abs(a*b)/gcd(a,b),min:Math.min,max:Math.max,mod:(a,b)=>((a%b)+b)%b,root:(x,n)=>x<0&&Number.isInteger(n)&&n%2!==0?-Math.pow(-x,1/n):Math.pow(x,1/n)/* odd root of a negative is real: root(-8,3)=-2, Math.pow gave NaN */,hypot:Math.hypot};
 function setAngle(m){ANGLE=m;return ANGLE}function getAngle(){return ANGLE}
 function toFraction(x,maxD=10000){let sign=x<0?-1:1;x=Math.abs(x);let a=Math.floor(x),h1=a,h2=1,k1=1,k2=0,frac=x-a;while(frac>1e-10&&k1<=maxD){let inv=1/frac,t=Math.floor(inv),h=t*h1+h2,k=t*k1+k2;if(k>maxD)break;h2=h1;h1=h;k2=k1;k1=k;frac=inv-t}return{n:sign*h1,d:k1,text:(sign*h1)+'/'+k1}}
 function eng(x){if(!x)return'0';let e=Math.floor(Math.log10(Math.abs(x))/3)*3;return (x/10**e).toPrecision(6).replace(/\.?0+$/,'')+'×10^'+e}
