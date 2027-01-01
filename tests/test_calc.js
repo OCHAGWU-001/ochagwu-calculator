@@ -23,3 +23,8 @@ eq(C.evaluate('root(-8,3)').value,-2,'cube root of -8');eq(C.evaluate('root(-32,
 eq(C.evaluate('root(-8,-3)').value,-0.5,'negative odd root');eq(C.evaluate('root(16,2)').value,4,'square root unchanged');
 try{C.evaluate('root(-16,2)');throw Error('even root of negative should throw')}catch(e){n++;if(!/not finite/.test(e.message))throw e}
 console.log('odd-root tests pass, total checks '+n);
+// input-length / factorial caps (1 Jan 2027): huge input fails fast, not hangs
+try{C.evaluate('1+'.repeat(600)+'1');throw Error('over-long should throw')}catch(e){n++;if(!/too long/.test(e.message))throw e}
+try{C.evaluate('1000!');throw Error('huge factorial should throw')}catch(e){n++;if(!/too large/.test(e.message))throw e}
+eq(C.evaluate('5!').value,120,'normal factorial intact');
+console.log('input-cap tests pass, total checks '+n);
