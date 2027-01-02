@@ -27,4 +27,9 @@ console.log('odd-root tests pass, total checks '+n);
 try{C.evaluate('1+'.repeat(600)+'1');throw Error('over-long should throw')}catch(e){n++;if(!/too long/.test(e.message))throw e}
 try{C.evaluate('1000!');throw Error('huge factorial should throw')}catch(e){n++;if(!/too large/.test(e.message))throw e}
 eq(C.evaluate('5!').value,120,'normal factorial intact');
+// malformed numbers (2 Jan 2027): 1.2.3 must not silently mean 1.2
+try{C.evaluate('1.2.3');throw Error('multi-dot should throw')}catch(e){n++;if(!/Bad number/.test(e.message))throw e}
+try{C.evaluate('.+1');throw Error('lone dot should throw')}catch(e){n++;if(!/Bad number/.test(e.message))throw e}
+eq(C.evaluate('.5+.5').value,1,'leading-dot decimal intact');
+eq(C.evaluate('1.25*4').value,5,'normal decimal intact');
 console.log('input-cap tests pass, total checks '+n);
